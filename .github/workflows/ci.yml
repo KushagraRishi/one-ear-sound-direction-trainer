@@ -10,10 +10,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Kotlin core tests (JVM and JavaScript)
         run: ./gradlew :core:jvmTest :core:jsNodeTest
-      - name: Browser build is up to date
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Browser build plays a full pilot day (fresh build and the committed one)
         run: |
           ./gradlew :core:jsBrowserProductionLibraryDistribution
-          for f in core/build/dist/js/productionLibrary/*.mjs; do cmp "$f" "web/lib/$(basename "$f")"; done
+          node scripts/smoke_web.mjs core/build/dist/js/productionLibrary
+          node scripts/smoke_web.mjs web/lib
   analysis:
     runs-on: ubuntu-latest
     steps:
