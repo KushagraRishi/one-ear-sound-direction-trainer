@@ -1,0 +1,16 @@
+CIPIC subjects: 45, ears: 90, horizontal directions: 58, sided directions: 56
+B1 (all sounds on hearing side): side accuracy 50.0%, mean error 90.0 deg; B0 uniform guess mean error 90.0 deg
+
+Condition K (familiar loudness, SD 2 dB):
+  own ear              side acc  92.8% [92.5, 93.1]  mean az error   9.6 deg [9.1, 10.2]
+  KEMAR (headset)      side acc  82.5% [81.4, 83.6]  mean az error  39.9 deg [37.9, 41.9]
+  average of others    side acc  87.4% [86.6, 88.2]  mean az error  25.9 deg [23.9, 28.2]
+  KEMAR keeps 76% of own-ear gain over B1
+
+Condition R (unknown loudness, SD 10 dB):
+  own ear              side acc  86.9% [86.4, 87.5]  mean az error  15.9 deg [15.0, 16.8]
+  KEMAR (headset)      side acc  67.2% [65.7, 68.6]  mean az error  54.7 deg [52.2, 57.1]
+  average of others    side acc  75.1% [73.9, 76.3]  mean az error  38.8 deg [36.2, 41.5]
+  KEMAR keeps 47% of own-ear gain over B1
+
+Verdict by the locked lines (condition K): PASS

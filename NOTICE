@@ -1,0 +1,7 @@
+This project uses data derived from the CIPIC HRTF Database (V. R. Algazi, R. O. Duda, D. M. Thompson and C. Avendano, "The CIPIC HRTF Database," IEEE WASPAA 2001), downloaded in SOFA format from sofacoustics.org.
+
+Copyright (c) 2001 The Regents of the University of California. All Rights Reserved
+
+The Regents of the University of California grant users permission to reproduce and/or use the materials for any purpose, educational, research or commercial, provided each reproduction of any part includes the copyright notice. The Regents make no representation or warranties with respect to the contents and disclaim any implied warranties of merchantability or fitness for any particular purpose.
+
+Files derived from it: web/public/average-ear-horizontal.json and assets/average-ear-full.bin (the mean magnitude of 45 people per direction and ear, made minimum phase by analysis/build_average_ear.py).

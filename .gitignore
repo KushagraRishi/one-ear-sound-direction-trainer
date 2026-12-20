@@ -1,0 +1,14 @@
+.gradle/
+build/
+**/build/
+.kotlin/
+kotlin-js-store/
+node_modules/
+data/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+local.properties
+.idea/
+results/
