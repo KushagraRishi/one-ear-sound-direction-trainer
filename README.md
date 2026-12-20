@@ -1,6 +1,6 @@
 # Other Side: learn which side a sound is on, with one ear
 
-Maya is deaf in her left ear since a virus. When a bike bell rings, it seems to come from her right, her good side, so she steps the wrong way. With one ear, every sound seems to come from the good side. Hearing aids for one ear (CROS) send the sound across, but they cannot tell her where it came from.
+Maya is deaf in her left ear since a virus. When a bike bell rings, it seems to come from her right, her good side, so she steps the wrong way. With one ear, sounds tend to seem to come from the good side. Hearing aids for one ear (CROS) send the sound across, but they cannot tell her where it came from.
 
 Studies show the brain can relearn "which side" by reaching toward sounds in VR. Today that takes a lab with a ring of speakers. Other Side is a PICO headset app that does it in your own room: 12 glowing spots stand in a ring around you, a sound plays from one of them, and you tap where you think it is. The sound stays fixed in the room while you turn your head, so turning your good ear toward it (which makes it louder) becomes a cue you learn to use. A browser pilot tests the same idea without a headset.
 
@@ -57,6 +57,9 @@ python3 analysis/pilot.py results/*.csv
 - The transfer test models the cue, not people learning. The pilot is there to test learning.
 - CIPIC was not measured directly beside the ears (its grid stops 80 degrees off the midline), so sounds meant for 90 and 270 degrees play about 10 degrees away. The log records the direction actually played.
 - The pilot uses a mouse, not reaching, and no head movement, so it is a weaker version of the headset app.
+
+## Sources
+Every number and fact above, with its source: [`docs/CLAIMS.md`](docs/CLAIMS.md). To try the app in the PICO emulator: [`docs/JUDGES.md`](docs/JUDGES.md).
 
 ## Licence
 Code: MIT. CIPIC-derived data: see `NOTICE`.
