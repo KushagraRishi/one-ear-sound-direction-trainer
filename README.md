@@ -33,6 +33,8 @@ python3 -m http.server 8765 --directory web # open http://localhost:8765
 ```
 
 ## Run the pilot
+Live page: https://other-side-pilot.vercel.app
+
 Each person needs headphones, a number from the organiser, and about 15 minutes on each of three days. At the end of each day they press "Save my results file" and send the CSV. Then:
 
 ```
