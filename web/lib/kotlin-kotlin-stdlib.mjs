@@ -77,11 +77,11 @@ initMetadataForClass(IteratorImpl, 'IteratorImpl');
 initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [KtList, Collection]);
 initMetadataForClass(AbstractMap, 'AbstractMap', VOID, VOID, [KtMap]);
 initMetadataForClass(AbstractMutableMap, 'AbstractMutableMap', VOID, AbstractMap, [KtMap]);
-initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [Collection, KtSet]);
+initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [KtSet, Collection]);
 initMetadataForCompanion(Companion_1);
 initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [KtList, Collection]);
 initMetadataForClass(HashMap, 'HashMap', HashMap_init_$Create$, AbstractMutableMap, [KtMap]);
-initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [Collection, KtSet]);
+initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [KtSet, Collection]);
 initMetadataForClass(HashMapEntrySet, 'HashMapEntrySet', VOID, HashMapEntrySetBase);
 initMetadataForCompanion(Companion_2);
 initMetadataForClass(Itr, 'Itr');
@@ -1497,17 +1497,17 @@ function listOf(element) {
   var tmp$ret$0 = [element];
   return new ArrayList(tmp$ret$0);
 }
-function checkIndexOverflow(index) {
-  if (index < 0) {
-    throwIndexOverflow();
-  }
-  return index;
-}
 function checkCountOverflow(count) {
   if (count < 0) {
     throwCountOverflow();
   }
   return count;
+}
+function checkIndexOverflow(index) {
+  if (index < 0) {
+    throwIndexOverflow();
+  }
+  return index;
 }
 function mapCapacity(expectedSize) {
   return expectedSize;
@@ -3415,11 +3415,11 @@ var EmptyIterator_instance;
 function EmptyIterator_getInstance() {
   return EmptyIterator_instance;
 }
-function throwIndexOverflow() {
-  throw ArithmeticException_init_$Create$_0('Index overflow has happened.');
-}
 function throwCountOverflow() {
   throw ArithmeticException_init_$Create$_0('Count overflow has happened.');
+}
+function throwIndexOverflow() {
+  throw ArithmeticException_init_$Create$_0('Index overflow has happened.');
 }
 function collectionSizeOrDefault(_this__u8e3s4, default_0) {
   var tmp;

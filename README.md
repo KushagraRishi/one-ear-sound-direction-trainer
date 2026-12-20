@@ -2,9 +2,9 @@
 
 Maya is deaf in her left ear since a virus. When a bike bell rings, it seems to come from her right, her good side, so she steps the wrong way. With one ear, every sound seems to come from the good side. Hearing aids for one ear (CROS) send the sound across, but they cannot tell her where it came from.
 
-Studies show the brain can relearn "which side" by reaching toward sounds in VR. Today that takes a lab with a ring of speakers. Other Side is a PICO headset app that does it in your own room, plus a browser pilot that tests whether people really improve.
+Studies show the brain can relearn "which side" by reaching toward sounds in VR. Today that takes a lab with a ring of speakers. Other Side is a PICO headset app that does it in your own room: 12 glowing spots stand in a ring around you, a sound plays from one of them, and you tap where you think it is. The sound stays fixed in the room while you turn your head, so turning your good ear toward it (which makes it louder) becomes a cue you learn to use. A browser pilot tests the same idea without a headset.
 
-**Status (2026-12-20):** core engine, ear filters, transfer test and browser pilot built. Headset app next. Pilot not yet run.
+**Status (2026-12-20):** core engine, ear filters, transfer test, browser pilot and the PICO headset app are built and tested. The headset app has not yet been run in the PICO emulator (see Limits). The pilot has not been run with people.
 
 ## What is here
 
@@ -13,6 +13,8 @@ Studies show the brain can relearn "which side" by reaching toward sounds in VR.
 | Ear filters | The average of 45 people's measured ears (CIPIC), per direction and ear, made minimum phase | `analysis/build_average_ear.py`, `assets/`, `web/public/` |
 | Transfer test | Do side cues learned on a generic head carry over to a person's own ear? Locked plan first, then the run | `docs/transfer-test-plan.md`, `analysis/transfer.py`, `docs/transfer-result.txt` |
 | Core engine (Kotlin, JVM and JavaScript) | One-ear renderer, streaming head-tracked renderer, head pose maths, sounds made by code, the pilot schedule, scoring, the adaptive trial picker | `core/src/commonMain` |
+| Headset session logic (Kotlin, shared) | The ring of 12 spots, the training session, the head-tracked voice that re-aims the sound every 5.8 ms from the latest head pose, head-turn tracking, progress by session and by spot, saved results | `core/src/commonMain/kotlin/otherside/core/Headset.kt` |
+| PICO headset app | Home window (set up, start, progress chart and spot map) and a Stage with the ring in your own room; our own audio engine streams to the headphones so one ear can be switched off | `app/` |
 | Browser pilot | The same Kotlin engine in a web page; one headphone channel off | `web/` |
 | Pilot analysis | Scores the pilot exactly as the locked plan says | `docs/pilot-plan.md`, `analysis/pilot.py` |
 
@@ -27,6 +29,7 @@ Needs JDK 21 and Python 3 with numpy, h5py and pytest.
 ./scripts/fetch_cipic.sh data/cipic        # 93 MB of measured ears
 python3 analysis/build_average_ear.py       # ear filters
 ./gradlew :core:jvmTest :core:jsNodeTest    # Kotlin core tests on both platforms
+./gradlew :app:testDebugUnitTest :app:assembleRelease  # headset app tests and APK (needs the Android SDK)
 python3 -m pytest -q                        # analysis tests (add -m "not slow" to skip the full rerun)
 ./scripts/build_web.sh                      # build the browser pilot into web/
 python3 -m http.server 8765 --directory web # open http://localhost:8765
@@ -41,7 +44,12 @@ Each person needs headphones, a number from the organiser, and about 15 minutes 
 python3 analysis/pilot.py results/*.csv
 ```
 
+## Tests
+116 Kotlin core tests on the JVM (110 of them also run as JavaScript), 13 headset app tests, 48 Python analysis tests (one reruns the full locked transfer test), and a smoke test that plays a full pilot day through the browser build. CI runs all of them and builds the APK.
+
 ## Limits
+- The headset app builds and its logic is tested, but it has not yet been run in the PICO emulator: the emulator download server refused connections from the build machine. Head tracking falls back to a fixed forward-facing head if tracking is not available.
+- The app plays its own rendered stereo through Android's AudioTrack rather than the headset's spatial audio, because that is the only way to switch one ear off. Whether the headset adds its own processing on top has not been checked on hardware.
 - The transfer test models the cue, not people learning. The pilot is there to test learning.
 - CIPIC was not measured directly beside the ears (its grid stops 80 degrees off the midline), so sounds meant for 90 and 270 degrees play about 10 degrees away. The log records the direction actually played.
 - The pilot uses a mouse, not reaching, and no head movement, so it is a weaker version of the headset app.
