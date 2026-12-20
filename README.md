@@ -4,11 +4,15 @@ Maya is deaf in her left ear since a virus. When a bike bell rings, it seems to 
 
 Studies show the brain can relearn "which side" by reaching toward sounds in VR. Today that takes a lab with a ring of speakers. Other Side is a PICO headset app that does it in your own room: 12 glowing spots stand in a ring around you, a sound plays from one of them, and you tap where you think it is. The sound stays fixed in the room while you turn your head, so turning your good ear toward it (which makes it louder) becomes a cue you learn to use. A browser pilot tests the same idea without a headset.
 
-**Status (2026-12-20):** core engine, ear filters, transfer test, browser pilot and the PICO headset app are built, tested, and run end to end in the PICO Emulator 6.3.1 (set up, start, answer, feedback, stop, progress saved). The pilot has not been run with people.
+**Status (2026-12-20):** core engine, ear filters, transfer test, browser pilot and the PICO headset app are built, tested, and run end to end in the PICO Emulator 6.3.1 (set up, start, a full 36-sound session, feedback, end screen, progress saved and charted). The pilot has not been run with people.
 
 | Home | The ring in your room | After a miss |
 |---|---|---|
 | ![Home window](docs/screens/home.png) | ![Ring of sound spots](docs/screens/ring.png) | ![Feedback](docs/screens/feedback.png) |
+
+| End of a session | Progress afterwards |
+|---|---|
+| ![Session done](docs/screens/done.png) | ![Progress](docs/screens/progress.png) |
 
 ## What is here
 
