@@ -94,8 +94,8 @@ class RingScene {
 
     private companion object {
         const val SPOT_RADIUS = 0.07f
-        const val PANEL_AHEAD = 1.1
-        const val PANEL_BELOW = 0.45
+        const val PANEL_AHEAD = 1.3
+        const val PANEL_BELOW = 0.42
         val HEARING_SIDE = Color4(0.353f, 0.282f, 0.784f, 1f) // violet #5A48C8
         val DEAF_SIDE = Color4(0.741f, 0.722f, 0.902f, 1f) // pale violet
         val RIGHT = Color4(0.180f, 0.490f, 0.310f, 1f) // green #2E7D4F

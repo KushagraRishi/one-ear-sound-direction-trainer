@@ -4,7 +4,11 @@ Maya is deaf in her left ear since a virus. When a bike bell rings, it seems to 
 
 Studies show the brain can relearn "which side" by reaching toward sounds in VR. Today that takes a lab with a ring of speakers. Other Side is a PICO headset app that does it in your own room: 12 glowing spots stand in a ring around you, a sound plays from one of them, and you tap where you think it is. The sound stays fixed in the room while you turn your head, so turning your good ear toward it (which makes it louder) becomes a cue you learn to use. A browser pilot tests the same idea without a headset.
 
-**Status (2026-12-20):** core engine, ear filters, transfer test, browser pilot and the PICO headset app are built and tested. The headset app has not yet been run in the PICO emulator (see Limits). The pilot has not been run with people.
+**Status (2026-12-20):** core engine, ear filters, transfer test, browser pilot and the PICO headset app are built, tested, and run end to end in the PICO Emulator 6.3.1 (set up, start, answer, feedback, stop, progress saved). The pilot has not been run with people.
+
+| Home | The ring in your room | After a miss |
+|---|---|---|
+| ![Home window](docs/screens/home.png) | ![Ring of sound spots](docs/screens/ring.png) | ![Feedback](docs/screens/feedback.png) |
 
 ## What is here
 
@@ -45,11 +49,11 @@ python3 analysis/pilot.py results/*.csv
 ```
 
 ## Tests
-116 Kotlin core tests on the JVM (110 of them also run as JavaScript), 13 headset app tests, 48 Python analysis tests (one reruns the full locked transfer test), and a smoke test that plays a full pilot day through the browser build. CI runs all of them and builds the APK.
+117 Kotlin core tests on the JVM (111 of them also run as JavaScript), 13 headset app tests, 48 Python analysis tests (one reruns the full locked transfer test), and a smoke test that plays a full pilot day through the browser build. CI runs all of them and builds the APK.
 
 ## Limits
-- The headset app builds and its logic is tested, but it has not yet been run in the PICO emulator: the emulator download server refused connections from the build machine. Head tracking falls back to a fixed forward-facing head if tracking is not available.
-- The app plays its own rendered stereo through Android's AudioTrack rather than the headset's spatial audio, because that is the only way to switch one ear off. Whether the headset adds its own processing on top has not been checked on hardware.
+- Tested in the PICO emulator, not on a real headset. In the emulator, head tracking reports a live pose and taps on the 3D spots register. If tracking is not available the app falls back to a fixed forward-facing head.
+- The app plays its own rendered stereo through Android's AudioTrack rather than the headset's spatial audio, because that is the only way to switch one ear off. The emulator first reported that the system was spatializing this stream again (`isSpatialized=true`), which would leak sound into the muted ear; the app now marks the stream as already spatialized and never to be spatialized, and the emulator reports `isSpatialized=false`. Real headset speakers have not been checked.
 - The transfer test models the cue, not people learning. The pilot is there to test learning.
 - CIPIC was not measured directly beside the ears (its grid stops 80 degrees off the midline), so sounds meant for 90 and 270 degrees play about 10 degrees away. The log records the direction actually played.
 - The pilot uses a mouse, not reaching, and no head movement, so it is a weaker version of the headset app.

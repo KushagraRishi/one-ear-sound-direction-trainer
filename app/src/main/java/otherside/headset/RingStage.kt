@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.AttachmentPanelComponent
 import com.pico.spatial.ui.design.Button
+import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.foundation.content.SpatialView
@@ -66,7 +67,7 @@ fun RingStage() {
     val turn = remember { HeadTurn() }
     var content by remember { mutableStateOf<SpatialViewContent?>(null) }
     var ring by remember { mutableStateOf<Pair<otherside.core.Vec3, Double>?>(null) }
-    val panelSize = panelSize(560.dp, 300.dp)
+    val panelSize = panelSize(760.dp, 380.dp)
 
     DisposableEffect(Unit) {
         head.start()
@@ -87,6 +88,7 @@ fun RingStage() {
         val setup = trainer.setup.value ?: return@LaunchedEffect
         val centre = pose.position
         val yaw = pose.yawDeg()
+        android.util.Log.i("OtherSide", "ring built: tracking=${head.tracking} head=${pose.position} yaw=${yaw.toInt()}")
         scene.build(centre, yaw, setup.deafEar)
         ring = centre to yaw
         synchronized(voice) { voice.muted = setup.mutedChannel }
@@ -159,11 +161,13 @@ private fun RingPanel(ui: RingUi?, onLeave: () -> Unit) {
         val done = ui.phase is Phase.Done
         Text(
             if (done) "Session done" else "Sound ${minOf(ui.answered + if (ui.phase is Phase.Listening) 1 else 0, ui.total)} of ${ui.total}",
-            color = Look.violet, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+            color = Look.violet, fontSize = 22.sp, fontWeight = FontWeight.SemiBold,
         )
         Text(ui.message, color = if (ui.phase is Phase.Feedback && ui.chosen != ui.target) Look.wrong else Look.ink,
-            fontSize = 26.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
-        Button(onClick = onLeave) { Text(if (done) "Back home" else "Stop for now") }
+            fontSize = 32.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, lineHeight = 40.sp)
+        Button(onClick = onLeave, size = ButtonDefaults.Max, colors = ButtonDefaults.buttonColors(containerColor = Look.violet, contentColor = androidx.compose.ui.graphics.Color.White)) {
+            Text(if (done) "Back home" else "Stop for now", color = androidx.compose.ui.graphics.Color.White, fontSize = 22.sp)
+        }
     }
 }
 

@@ -106,8 +106,10 @@ class HeadsetTest {
     @Test fun feedbackSentences() {
         assertEquals("Spot on.", FeedbackText.of(result(75.0, 75.0)))
         assertEquals("Right side, 30° off.", FeedbackText.of(result(75.0, 105.0)))
-        assertEquals("Wrong side: it was on your deaf side.", FeedbackText.of(result(75.0, 285.0)))
-        assertEquals("Wrong side: it was on your hearing side.", FeedbackText.of(result(285.0, 75.0)))
+        assertEquals("Wrong side: it was on your left, your deaf side.", FeedbackText.of(result(75.0, 285.0)))
+        assertEquals("Wrong side: it was on your right, your hearing side.", FeedbackText.of(result(285.0, 75.0)))
+        assertEquals("Wrong side: it was behind you on your left, your deaf side.", FeedbackText.of(result(165.0, 195.0)))
+        assertEquals("Wrong side: it was ahead on your right, your hearing side.", FeedbackText.of(result(345.0, 15.0)))
         for (s in listOf(FeedbackText.of(result(75.0, 105.0)), FeedbackText.of(result(75.0, 285.0)))) {
             assertFalse(s.contains('\u2014') || s.contains('\u2013'), "no long dashes")
         }
@@ -124,6 +126,17 @@ class HeadsetTest {
             p = session.next(now)
         }
         return session.results
+    }
+
+    @Test fun whereWords() {
+        assertEquals("ahead on your left", FeedbackText.where(15.0))
+        assertEquals("ahead on your left", FeedbackText.where(45.0))
+        assertEquals("on your left", FeedbackText.where(75.0))
+        assertEquals("on your left", FeedbackText.where(105.0))
+        assertEquals("behind you on your left", FeedbackText.where(135.0))
+        assertEquals("behind you on your right", FeedbackText.where(225.0))
+        assertEquals("on your right", FeedbackText.where(285.0))
+        assertEquals("ahead on your right", FeedbackText.where(315.0))
     }
 
     @Test fun sessionRunsToDone() {

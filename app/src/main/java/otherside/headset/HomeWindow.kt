@@ -30,9 +30,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Button
+import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Switch
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.platform.containers.StageStyle
+import com.pico.spatial.ui.platform.containers.closeWindowContainer
 import com.pico.spatial.ui.platform.containers.openStage
 import kotlinx.coroutines.launch
 import otherside.core.Ear
@@ -74,10 +76,17 @@ fun HomeWindow(modifier: Modifier = Modifier) {
                     Text("Both my ears hear. Turn that ear off for me.", color = Look.muted, fontSize = 16.sp)
                 }
                 Box(Modifier.weight(1f))
-                Button(onClick = {
-                    if (setup == null) trainer.choose(current)
-                    scope.launch { context.openStage(RING, StageStyle.Mixed) }
-                }) { Text("Start: 36 sounds, about 5 minutes") }
+                Button(
+                    onClick = {
+                        if (setup == null) trainer.choose(current)
+                        scope.launch {
+                            context.openStage(RING, StageStyle.Mixed)
+                            // The ring stands all around the person; the home window would only be in the way.
+                            context.closeWindowContainer(HOME)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Look.violet, contentColor = Color.White),
+                ) { Text("Start: 36 sounds, about 5 minutes", color = Color.White, fontWeight = FontWeight.SemiBold) }
                 Text("Sounds play around you. Tap where you think each one is.", color = Look.muted, fontSize = 15.sp)
             }
 
@@ -121,7 +130,8 @@ private fun SessionBars(values: List<Double>, modifier: Modifier) {
         val gap = 8.dp.toPx()
         val w = (size.width - gap * (n - 1)) / n
         values.forEachIndexed { i, v ->
-            val h = if (v.isNaN()) 0f else (v * size.height).toFloat()
+            // a sliver even at 0%, so every session shows
+            val h = if (v.isNaN()) 0f else maxOf((v * size.height).toFloat(), 4.dp.toPx())
             drawRoundRect(Look.violet, Offset(i * (w + gap), size.height - h), Size(w, h), androidx.compose.ui.geometry.CornerRadius(6f, 6f))
         }
         val y = size.height / 2

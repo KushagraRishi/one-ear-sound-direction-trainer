@@ -19,7 +19,7 @@ class AudioOut(private val voice: HeadTrackedVoice, private val sampleRate: Int,
         if (running) return
         val min = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_FLOAT)
         val t = AudioTrack.Builder()
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            .setAudioAttributes(attributes())
             .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
             .setBufferSizeInBytes(maxOf(min, voice.blockSize * 2 * 4 * 4))
             .setTransferMode(AudioTrack.MODE_STREAM)
@@ -36,6 +36,20 @@ class AudioOut(private val voice: HeadTrackedVoice, private val sampleRate: Int,
                 t.write(frame, 0, frame.size, AudioTrack.WRITE_BLOCKING)
             }
         }, "other-side-audio").apply { priority = Thread.MAX_PRIORITY; start() }
+    }
+
+    /**
+     * Our stereo is already rendered for each ear. The system must not spatialize it again: that would spread sound
+     * into the ear we switched off. On Android 12L and later we say so; the emulator reported isSpatialized=true
+     * before this.
+     */
+    private fun attributes(): AudioAttributes {
+        val b = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        if (android.os.Build.VERSION.SDK_INT >= 32) {
+            b.setSpatializationBehavior(AudioAttributes.SPATIALIZATION_BEHAVIOR_NEVER)
+            b.setIsContentSpatialized(true)
+        }
+        return b.build()
     }
 
     fun stop() {
