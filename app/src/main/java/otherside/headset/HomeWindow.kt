@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,11 +28,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
-import com.pico.spatial.ui.design.Switch
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.platform.containers.StageStyle
 import com.pico.spatial.ui.platform.containers.closeWindowContainer
@@ -71,14 +72,18 @@ fun HomeWindow(modifier: Modifier = Modifier) {
                         }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Switch(checked = current.simulate, onCheckedChange = { trainer.choose(current.copy(simulate = it)) })
+                Row(
+                    Modifier.toggleable(current.simulate, role = Role.Switch) { trainer.choose(current.copy(simulate = it)) }.padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Toggle(current.simulate)
                     Text("Both my ears hear. Turn that ear off for me.", color = Look.muted, fontSize = 16.sp)
                 }
                 Box(Modifier.weight(1f))
                 Button(
                     onClick = {
                         if (setup == null) trainer.choose(current)
+                        trainer.requestStart()
                         scope.launch {
                             context.openStage(RING, StageStyle.Mixed)
                             // The ring stands all around the person; the home window would only be in the way.
@@ -87,7 +92,7 @@ fun HomeWindow(modifier: Modifier = Modifier) {
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Look.violet, contentColor = Color.White),
                 ) { Text("Start: 36 sounds, about 5 minutes", color = Color.White, fontWeight = FontWeight.SemiBold) }
-                Text("Sounds play around you. Tap where you think each one is.", color = Look.muted, fontSize = 15.sp)
+                Text("12 spots stand all around you, behind you too. Tap where each sound is.", color = Look.muted, fontSize = 15.sp)
             }
 
             Column(Modifier.weight(1f).fillMaxHeight().card(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -98,14 +103,14 @@ fun HomeWindow(modifier: Modifier = Modifier) {
                     val points = Progress.bySession(mine)
                     val last = points.last()
                     Text(
-                        "${points.size} session${if (points.size == 1) "" else "s"}. Last: right side ${Trainer.pct(last.sideAccuracy)}, deaf side ${Trainer.pct(last.deafSide)}.",
+                        "${points.size} session${if (points.size == 1) "" else "s"}. Last: correct side ${Trainer.pct(last.sideAccuracy)}, deaf side ${Trainer.pct(last.deafSide)}.",
                         color = Look.muted, fontSize = 16.sp,
                     )
                     Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         SessionBars(points.takeLast(10).map { it.sideAccuracy }, Modifier.weight(1f).fillMaxHeight())
                         SpotMap(Progress.bySpot(mine.takeLast(144)), current.deafEar, Modifier.size(180.dp).align(Alignment.CenterVertically))
                     }
-                    Text("Bars: right side per session. Ring: each spot, darker is better.", color = Look.muted, fontSize = 13.sp)
+                    Text("Bars: correct side per session. Ring: each spot, darker is better.", color = Look.muted, fontSize = 13.sp)
                 }
             }
         }
@@ -122,13 +127,26 @@ private fun Choice(label: String, picked: Boolean, onClick: () -> Unit) {
     ) { Text(label, color = if (picked) Color.White else Look.violet, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) }
 }
 
+/** On is a violet track with the knob right; off is an outlined grey track with the knob left, so both are easy to see. */
+@Composable
+private fun Toggle(on: Boolean) {
+    Canvas(Modifier.size(width = 52.dp, height = 30.dp)) {
+        val r = size.height / 2
+        val corner = androidx.compose.ui.geometry.CornerRadius(r, r)
+        val line = 2.dp.toPx()
+        if (on) drawRoundRect(Look.violet, size = size, cornerRadius = corner)
+        else drawRoundRect(Look.muted, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), corner, style = Stroke(line))
+        drawCircle(if (on) Color.White else Look.muted, r - 5.dp.toPx(), Offset(if (on) size.width - r else r, r))
+    }
+}
+
 /** Side accuracy per session, with a line at 50% (guessing). */
 @Composable
 private fun SessionBars(values: List<Double>, modifier: Modifier) {
     Canvas(modifier) {
         val n = values.size.coerceAtLeast(1)
         val gap = 8.dp.toPx()
-        val w = (size.width - gap * (n - 1)) / n
+        val w = minOf((size.width - gap * (n - 1)) / n, 44.dp.toPx())
         values.forEachIndexed { i, v ->
             // a sliver even at 0%, so every session shows
             val h = if (v.isNaN()) 0f else maxOf((v * size.height).toFloat(), 4.dp.toPx())

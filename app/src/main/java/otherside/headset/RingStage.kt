@@ -23,6 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.AttachmentPanelComponent
 import com.pico.spatial.ui.design.Button
@@ -37,13 +40,9 @@ import com.pico.spatial.ui.platform.containers.closeStage
 import com.pico.spatial.ui.platform.containers.openWindowContainer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import otherside.core.EarFilterSet
-import otherside.core.HeadTrackedVoice
 import otherside.core.HeadTurn
 import otherside.core.Phase
 import otherside.core.Ring
-import otherside.core.SoundBank
-import otherside.core.SoundId
 import otherside.core.yawDeg
 
 private const val PANEL = "panel"
@@ -60,20 +59,37 @@ fun RingStage() {
     val scope = rememberCoroutineScope()
     val scene = remember { RingScene() }
     val head = remember { HeadSource() }
-    val filters = remember { context.assets.open("average-ear-full.bin").use { EarFilterSet.fromBinary(it.readBytes()) } }
-    val sounds = remember { SoundId.entries.associateWith { SoundBank.make(it, filters.sampleRate.toInt()) } }
-    val voice = remember { HeadTrackedVoice(filters, trainer.setup.value?.mutedChannel) }
-    val audio = remember { AudioOut(voice, filters.sampleRate.toInt(), head::pose) }
+    val starts by trainer.starts.collectAsState()
+    var engine by remember { mutableStateOf<Engine?>(null) }
+    var active by remember { mutableStateOf(true) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val turn = remember { HeadTurn() }
     var content by remember { mutableStateOf<SpatialViewContent?>(null) }
     var ring by remember { mutableStateOf<Pair<otherside.core.Vec3, Double>?>(null) }
     val panelSize = panelSize(760.dp, 380.dp)
 
+    LaunchedEffect(Unit) { engine = OtherSideApp.engine.await() }
+
+    // The sound pauses while the person is out of the app, and plays again when they come back.
+    DisposableEffect(lifecycle) {
+        val watch = LifecycleEventObserver { _, _ -> active = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
+        lifecycle.addObserver(watch)
+        onDispose { lifecycle.removeObserver(watch) }
+    }
+
+    DisposableEffect(engine) {
+        val e = engine
+        val audio = e?.let { AudioOut(it.voice, it.sampleRate, head::pose) }
+        audio?.start()
+        onDispose {
+            e?.let { synchronized(it.voice) { it.voice.stop() } }
+            audio?.stop()
+        }
+    }
+
     DisposableEffect(Unit) {
         head.start()
-        audio.start()
         onDispose {
-            audio.stop()
             head.stop()
             trainer.end()
             scene.destroy()
@@ -81,8 +97,11 @@ fun RingStage() {
     }
 
     // Once the view is ready and the head has been seen, the ring is built around the person and the session begins.
-    LaunchedEffect(content) {
+    // Pressing Start again while an old ring is still open builds a new ring for the new setup.
+    LaunchedEffect(content, engine, starts) {
+        val voice = engine?.voice ?: return@LaunchedEffect
         if (content == null) return@LaunchedEffect
+        while (!active) delay(TURN_SAMPLE_MS)
         delay(SETTLE_MS)
         val pose = head.pose()
         val setup = trainer.setup.value ?: return@LaunchedEffect
@@ -96,15 +115,21 @@ fun RingStage() {
     }
 
     // Each new sound: aim it at its spot and play it until an answer comes.
-    LaunchedEffect(ui?.phase) {
+    LaunchedEffect(ui?.phase, active) {
         scene.show(ui)
+        val e = engine ?: return@LaunchedEffect
+        val voice = e.voice
+        if (!active) {
+            synchronized(voice) { voice.stop() }
+            return@LaunchedEffect
+        }
         val p = ui?.phase
         val (centre, yaw) = ring ?: return@LaunchedEffect
         when (p) {
             is Phase.Listening -> {
                 turn.reset()
                 val spot = Ring.nearestSpot(p.trial.targetAzimuth)
-                synchronized(voice) { voice.play(sounds.getValue(p.trial.sound), Ring.position(centre, yaw, spot), p.trial.gainDb, PERIOD_MS, MAX_PLAYS) }
+                synchronized(voice) { voice.play(e.sounds.getValue(p.trial.sound), Ring.position(centre, yaw, spot), p.trial.gainDb, PERIOD_MS, MAX_PLAYS) }
                 while (true) {
                     turn.see(head.pose().yawDeg())
                     delay(TURN_SAMPLE_MS)
@@ -114,7 +139,7 @@ fun RingStage() {
                 delay(FEEDBACK_MS)
                 trainer.next(System.currentTimeMillis())
             }
-            else -> {}
+            else -> synchronized(voice) { voice.stop() }
         }
     }
 
@@ -122,6 +147,7 @@ fun RingStage() {
         modifier = Modifier.fillMaxSize().pointerInput(Unit) {
             detectSpatialTapGesture(context = context, targetedToEntity = TargetEntity.any { scene.spot(it) != null }) { tap ->
                 val spot = scene.spot(tap.targetEntity) ?: return@detectSpatialTapGesture
+                val voice = engine?.voice ?: return@detectSpatialTapGesture
                 val plays = synchronized(voice) { voice.plays.also { voice.stop() } }
                 trainer.answer(spot, System.currentTimeMillis(), turn.degrees, plays)
             }
@@ -163,7 +189,7 @@ private fun RingPanel(ui: RingUi?, onLeave: () -> Unit) {
             if (done) "Session done" else "Sound ${minOf(ui.answered + if (ui.phase is Phase.Listening) 1 else 0, ui.total)} of ${ui.total}",
             color = Look.violet, fontSize = 22.sp, fontWeight = FontWeight.SemiBold,
         )
-        Text(ui.message, color = if (ui.phase is Phase.Feedback && ui.chosen != ui.target) Look.wrong else Look.ink,
+        Text(ui.message, color = if (ui.phase is Phase.Feedback && !ui.phase.result.sideCorrect) Look.wrong else Look.ink,
             fontSize = 32.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, lineHeight = 40.sp)
         Button(onClick = onLeave, size = ButtonDefaults.Max, colors = ButtonDefaults.buttonColors(containerColor = Look.violet, contentColor = androidx.compose.ui.graphics.Color.White)) {
             Text(if (done) "Back home" else "Stop for now", color = androidx.compose.ui.graphics.Color.White, fontSize = 22.sp)
@@ -173,6 +199,7 @@ private fun RingPanel(ui: RingUi?, onLeave: () -> Unit) {
 
 private const val SETTLE_MS = 700L
 private const val PERIOD_MS = 1000
-private const val MAX_PLAYS = 8
+/** Two minutes: long enough that nobody is left waiting in silence. */
+private const val MAX_PLAYS = 120
 private const val TURN_SAMPLE_MS = 50L
-private const val FEEDBACK_MS = 1800L
+private const val FEEDBACK_MS = 2600L

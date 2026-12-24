@@ -86,11 +86,11 @@ data class HeadsetResult(
     val onDeafSide: Boolean get() = Sides.of(targetAzimuth, deafEar) == Side.DEAF
 }
 
-/** One plain sentence after each answer. A wrong side also says where the sound was, since it may be out of view. */
+/** One plain sentence after each answer. A miss always says where the sound was, since it may be out of view. */
 object FeedbackText {
     fun of(r: HeadsetResult): String = when {
         r.exact -> "Spot on."
-        r.sideCorrect -> "Right side, ${r.error.roundToInt()}° off."
+        r.sideCorrect -> "Correct side. The sound was ${where(r.targetAzimuth)}."
         r.onDeafSide -> "Wrong side: it was ${where(r.targetAzimuth)}, your deaf side."
         else -> "Wrong side: it was ${where(r.targetAzimuth)}, your hearing side."
     }

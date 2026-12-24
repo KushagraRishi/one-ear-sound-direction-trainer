@@ -98,7 +98,7 @@ class TrainerTest {
         t.choose(HearingSetup(Ear.LEFT, true))
         t.begin(0, 4)
         val l = t.ring.value!!.phase as Phase.Listening
-        assertEquals(Trainer.LISTEN, t.ring.value!!.message)
+        assertEquals(Trainer.FIRST, t.ring.value!!.message)
         assertNull(t.ring.value!!.target)
         val spot = Ring.nearestSpot(l.trial.targetAzimuth)
         t.answer((spot + 6) % 12, 1000, 10.0, 1)
@@ -129,7 +129,7 @@ class TrainerTest {
         t.choose(HearingSetup(Ear.LEFT, true))
         runSession(t, 12, right = { it % 2 == 0 })
         val msg = t.ring.value!!.message
-        assertTrue(msg.startsWith("Right side 50% of the time."), msg)
+        assertTrue(msg.startsWith("Correct side 50% of the time."), msg)
         assertTrue(msg.contains("deaf side") && msg.contains("hearing side"))
         assertFalse(msg.contains('\u2014') || msg.contains('\u2013'))
     }
@@ -159,6 +159,43 @@ class TrainerTest {
         assertEquals(3, ResultStore(file).load().size)
         ResultStore(file).append(emptyList())
         assertFalse(File(dir, "results.csv.tmp").exists())
+    }
+
+    @Test fun everyAnswerIsOnDiskAtOnce() {
+        val t = trainer()
+        t.choose(HearingSetup(Ear.LEFT, true))
+        t.begin(0, 5)
+        t.answer(3, 100, 0.0, 1)
+        assertEquals(1, ResultStore(file).load().size, "the app can be killed right after an answer")
+        t.next(200); t.answer(4, 300, 0.0, 1)
+        assertEquals(2, ResultStore(file).load().size)
+        t.end()
+        assertEquals(2, ResultStore(file).load().size, "leaving must not save twice")
+    }
+
+    @Test fun startEndsTheSessionLeftOpenAndUsesTheNewEar() {
+        val t = trainer()
+        t.choose(HearingSetup(Ear.LEFT, true))
+        t.requestStart(); t.begin(0, 5)
+        t.answer(3, 100, 0.0, 1)
+        t.choose(HearingSetup(Ear.RIGHT, true))
+        t.requestStart()
+        assertNull(t.ring.value)
+        assertEquals(2, t.starts.value)
+        t.begin(500, 5)
+        assertEquals(0, t.ring.value!!.answered)
+        assertEquals(Ear.RIGHT, t.answer(3, 600, 0.0, 1)!!.deafEar)
+    }
+
+    @Test fun onlyTheFirstSoundEverIsCoached() {
+        val t = trainer()
+        t.choose(HearingSetup(Ear.LEFT, true))
+        t.begin(0, 3)
+        assertEquals(Trainer.FIRST, t.ring.value!!.message)
+        t.answer(0, 10, 0.0, 1); t.next(20)
+        assertEquals(Trainer.LISTEN, t.ring.value!!.message)
+        t.end(); t.begin(30, 3)
+        assertEquals(Trainer.LISTEN, t.ring.value!!.message)
     }
 
     @Test fun pctFormats() {

@@ -43,7 +43,7 @@ None of these studies tested this app. Say "studies show the brain can relearn",
 | 12 spots in a ring 1.6 m around you, none straight ahead or behind | `Ring` in `core/src/commonMain/kotlin/otherside/core/Headset.kt` |
 | A session is 36 sounds | `HeadsetSession(trials = 36)` |
 | The headset no longer re-processes our sound (`isSpatialized=false`) | PICO Emulator 6.3.1, `adb shell dumpsys audio` while a session plays, 2026-12-20 |
-| Test counts (117 core JVM, 111 core JS, 13 app, 48 Python) | CI run on the latest commit, and `./gradlew` and `pytest` locally |
+| Test counts (117 core JVM, 111 core JS, 16 app, 48 Python) | CI run on the latest commit, and `./gradlew` and `pytest` locally |
 
 The transfer test models an ideal listener. It shows the cue is there, not that people learn it. The pilot (`docs/pilot-plan.md`) is how to test learning, and it has not been run with people yet.
 

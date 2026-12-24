@@ -105,7 +105,8 @@ class HeadsetTest {
 
     @Test fun feedbackSentences() {
         assertEquals("Spot on.", FeedbackText.of(result(75.0, 75.0)))
-        assertEquals("Right side, 30° off.", FeedbackText.of(result(75.0, 105.0)))
+        assertEquals("Correct side. The sound was on your left.", FeedbackText.of(result(75.0, 105.0)))
+        assertEquals("Correct side. The sound was behind you on your left.", FeedbackText.of(result(165.0, 15.0)))
         assertEquals("Wrong side: it was on your left, your deaf side.", FeedbackText.of(result(75.0, 285.0)))
         assertEquals("Wrong side: it was on your right, your hearing side.", FeedbackText.of(result(285.0, 75.0)))
         assertEquals("Wrong side: it was behind you on your left, your deaf side.", FeedbackText.of(result(165.0, 195.0)))
